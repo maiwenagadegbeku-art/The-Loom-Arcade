@@ -1253,8 +1253,10 @@ function StartBtn({onClick}){
 }
 function Guide({onClose}){
   const p={margin:0,fontSize:13.5,color:C.muted,lineHeight:1.55};
-  return <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:50,overflowY:"auto",padding:"24px 16px"}} onClick={onClose}>
-    <Card style={{maxWidth:560,margin:"0 auto",boxShadow:C.shadowLg}} onClick={e=>e.stopPropagation()}>
+  return <div data-ag2="fond" style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:"16px"}} onClick={onClose}>
+    <Card style={{maxWidth:560,width:"100%",margin:"0 auto",boxShadow:C.shadowLg,maxHeight:"calc(100vh - 32px)",display:"flex",flexDirection:"column",position:"relative",padding:0,overflow:"hidden"}} onClick={e=>e.stopPropagation()}>
+      <button data-ag2="fermer" onClick={onClose} title="Fermer le guide" aria-label="Fermer le guide" style={{position:"absolute",top:10,right:10,zIndex:2,width:32,height:32,borderRadius:"50%",border:`1px solid ${C.cardBorder}`,background:"#fff",color:C.muted,fontSize:16,fontWeight:700,cursor:"pointer",lineHeight:1}}>✕</button>
+      <div data-ag2="contenu" style={{overflowY:"auto",flex:"1 1 auto",minHeight:0,padding:"24px 24px 8px"}}>
       <div style={{textAlign:"center",marginBottom:20}}>
         <svg viewBox="0 0 32 32" width={52} height={52} style={{display:"block",margin:"0 auto"}}>
           <rect x="6" y="4" width="20" height="8" rx="3" fill="#43a047" stroke="#2e7d32" strokeWidth="1.5"/>
@@ -1263,6 +1265,7 @@ function Guide({onClose}){
         </svg>
         <p style={{fontSize:21,fontWeight:800,color:C.ink,margin:"8px 0 2px"}}>Bienvenue dans <span style={{color:C.blue}}>The Loom Arcade</span></p>
         <p style={{fontSize:13,color:C.muted,margin:0}}>Dix jeux de vocabulaire, une seule liste</p>
+        {typeof window.__llDemo==="function"&&<div style={{marginTop:12}}><span data-ag3="demo" role="button" onClick={()=>{onClose();setTimeout(()=>window.__llDemo(),300);}} style={{display:"inline-flex",alignItems:"center",gap:8,background:"#fff8e1",border:"2px solid #ffd54f",color:C.ink,borderRadius:22,padding:"8px 18px",fontWeight:800,fontSize:14,cursor:"pointer"}}>▶ Voir une démo <span style={{fontWeight:600,color:C.muted,fontSize:12.5}}>· 1 minute</span></span></div>}
       </div>
       <GuideStep n="1" color={C.coin} dark title="Créer une liste">
         <p style={p}>Choisis la langue de ta liste, puis colle tes paires depuis Word, LibreOffice ou Excel : elles sont reconnues toutes seules. Une colonne dans cette langue, une en français.</p>
@@ -1272,7 +1275,8 @@ function Guide({onClose}){
       </GuideStep>
       <GuideStep n="3" color={C.blue} title="Partager un lien — le bouton 🔗">
         <p style={{...p,marginBottom:8}}>Il copie un lien à coller dans Pronote, l'ENT ou le cahier de textes. Tes élèves cliquent et jouent aussitôt.</p>
-        <GuideNote bg={C.orangeLight} border={C.orange}>Si l'Arcade est ouverte depuis ton ordinateur, le lien ne marcherait pas chez tes élèves : l'Arcade te le dira et te proposera 📥.</GuideNote>
+        <p style={{...p,marginBottom:8}}>Le message vert propose aussi un <b>QR code</b>, à imprimer ou à projeter, et un <b>code à intégrer</b> dans une présentation ou un site.</p>
+        <GuideNote bg={C.orangeLight} border={C.orange}>Le lien ne marche qu'avec l'Arcade en ligne. Si tu utilises la version téléchargée, l'Arcade te le dira et te proposera 📥.</GuideNote>
       </GuideStep>
       <GuideStep n="4" color={C.green} title="Ou donner un fichier — le bouton 📥">
         <p style={{...p,marginBottom:8}}>Un fichier se télécharge avec ta liste déjà dedans. Dépose-le dans les devoirs sur Pronote, sur l'ENT, ou envoie-le par courriel. Tes élèves l'ouvrent et jouent aussitôt.</p>
@@ -1282,7 +1286,8 @@ function Guide({onClose}){
         <p style={p}>L'œil 👁️ te montre exactement ce que verront tes élèves.</p>
       </GuideStep>
       <p style={{fontSize:12.5,color:C.muted,fontStyle:"italic",textAlign:"center",margin:"0 0 18px",lineHeight:1.5,borderTop:`1px solid ${C.cardBorder}`,paddingTop:14}}>Tes listes sont enregistrées dans ce navigateur, sur cet ordinateur. Elles ne suivront pas sur une autre machine. Pour les garder ou les retrouver ailleurs : ⬇️ Exporter, puis ⬆️ Importer.</p>
-      <div style={{textAlign:"center"}}><StartBtn onClick={onClose}/></div>
+      </div>
+      <div data-ag2="bas" style={{textAlign:"center",padding:"12px 24px 16px",borderTop:`1px solid ${C.cardBorder}`,flexShrink:0}}><StartBtn onClick={onClose}/></div>
     </Card>
   </div>;
 }
@@ -1634,5 +1639,94 @@ ReactDOM.createRoot(rootEl).render(React.createElement(App));
 </script>
 <style>#ll-mention{text-align:center;font-size:11px}#ll-mention.llmA{color:#546e7a;max-width:680px;margin:0 auto;padding:18px 12px 58px;position:relative;z-index:1}#ll-mention.llmA a:hover{color:#1e88e5!important}#ll-mention.llmB{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:10px 10px 11px;background:#8bc34a;border-top:4px solid #689f38;box-sizing:content-box;color:#fff;font-weight:600;line-height:14px;text-shadow:0 1px 0 #33691e}#ll-mention.llmB a:hover{color:#fff59d!important}@media (max-width:560px){#ll-mention{font-size:9.5px}#ll-mention.llmB{padding:4px 8px 5px;line-height:13px}}body:has(#ll-mention.llmB) #root{padding-bottom:44px}/* AT1 : petit ecran, la mention se range en bas de page */html{-webkit-text-size-adjust:100%;text-size-adjust:100%}@media (max-width:560px),(max-height:500px){#ll-mention.llmB{position:relative;z-index:3;padding:6px 8px 7px;font-size:9px;line-height:12px;border-top-width:3px}body:has(#ll-mention.llmB) #root{padding-bottom:0}}
 /* AE1d (remplace AE1) : partout, la page fait la hauteur de l ecran, marge du bandeau comprise */#root{display:flex;flex-direction:column}#root>div{min-height:0!important;flex:1 0 auto}/* AT2 : petit ecran, bandeau du haut sur une ligne et qui defile avec la page */@media (max-width:560px),(max-height:500px){#root header{position:relative!important;padding:6px 10px!important}#root header>div:first-child{white-space:nowrap;gap:5px!important;min-width:0}#root header>div:first-child>span:nth-of-type(-n+2){font-size:15px!important}#root header>div:first-child>svg{width:22px;height:22px}#root header button{white-space:nowrap}}</style><div id="ll-mention" class="llmB">The Loom Arcade · Lesson Loom Suite © 2026 <a href="mailto:contact@lessonloom.fr" style="color:inherit;text-decoration:none;transition:color .15s" onmouseover="this.style.color='#2196f3'" onmouseout="this.style.color='inherit'">Maïwena Gadegbeku</a> — Licence AGPLv3 · <a href="https://github.com/maiwenagadegbeku-art/The-Loom-Arcade" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;transition:color .15s" onmouseover="this.style.color='#2196f3'" onmouseout="this.style.color='inherit'">Code source de The Loom Arcade</a></div>
+<script>/* AG3 : demo guidee (Guide > Voir une demo). Bloc autonome : il ne fait que cliquer et remplir comme le ferait le prof. */
+(function(){
+  var NOM='Fairy Tales — démo';
+  var PAIRES='once upon a time ; il était une fois\na witch ; une sorcière\na wand ; une baguette magique\na wizard ; un magicien\nto cast a spell ; jeter un sort\nto curse ; maudire';
+  var actif=false, etape=0, ombre=null, bulle=null, cible=null, boucle=0, sauvee=false, dernier=null;
+  function propre(e){var x='';for(var k=0;k<e.childNodes.length;k++){if(e.childNodes[k].nodeType===3)x+=e.childNodes[k].nodeValue;}return x.trim();}
+  function feuille(t,exact){var l=document.querySelectorAll('body *');for(var i=0;i<l.length;i++){var e=l[i];if(e.closest&&e.closest('.llDemo'))continue;if(e.tagName==='SCRIPT'||e.tagName==='STYLE')continue;var vis=e.offsetParent!==null||getComputedStyle(e).position==='fixed';if(!vis)continue;var x=e.children.length===0?(e.textContent||'').trim():propre(e);if(x&&(exact?x===t:x.indexOf(t)>=0))return e;}return null;}
+  function bouton(t){var l=document.querySelectorAll('button');for(var i=0;i<l.length;i++){var b=l[i];if(b.offsetParent!==null&&(b.innerText||'').trim().indexOf(t)===0)return b;}return null;}
+  function valeur(el,v){var proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));}
+  function attendre(f,suite,n){n=n||0;var r=null;try{r=f();}catch(e){}if(r)return suite(r);if(n>40){return arreter();}setTimeout(function(){attendre(f,suite,n+1);},80);}
+  function carteDemo(){var h=document.querySelectorAll('h3'),c=null;for(var i=0;i<h.length;i++){if((h[i].textContent||'').trim()===NOM&&h[i].offsetParent!==null)c=h[i];}if(!c)return null;while(c&&!(c.innerText||'').match(/paires?/))c=c.parentElement;return c;}
+  function icone(carte,titre){return carte?carte.querySelector('span[title^="'+titre+'"]'):null;}
+  function enLocal(){return window.location.protocol==='file:';}
+  function css(){if(document.getElementById('llDemoCss'))return;var s=document.createElement('style');s.id='llDemoCss';
+    s.textContent='.llDemo{font-family:"Segoe UI",system-ui,sans-serif}'
+    +'#llDemoOmbre{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,30,60,.55);border:3px solid #ffd54f;z-index:400;pointer-events:none;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease,border-color .2s ease,opacity .25s ease}'
+    +'#llDemoBulle{transition:opacity .22s ease,left .35s ease,top .35s ease;opacity:0;position:fixed;width:340px;max-width:calc(100vw - 24px);background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:16px 18px;z-index:401;border:2px solid #1e88e5;box-sizing:border-box}'
+    +'#llDemoBulle .llDt{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}'
+    +'#llDemoBulle .llDn{background:#ffd54f;color:#263238;border-radius:12px;padding:2px 10px;font-weight:800;font-size:12px}'
+    +'#llDemoBulle b{color:#263238;font-size:15px}#llDemoBulle p{margin:0 0 12px;color:#546e7a;font-size:13.5px;line-height:1.5}'
+    +'#llDemoBulle .llDb{display:flex;justify-content:space-between;align-items:center;gap:8px}'
+    +'#llDemoBulle button{font-family:inherit;cursor:pointer;border-radius:20px;font-weight:800;font-size:13px}'
+    +'#llDemoBulle .llDq{background:none;border:none;color:#90a4ae;font-weight:600;text-decoration:underline;padding:4px 0}'
+    +'#llDemoBulle .llDs{background:#1e88e5;color:#fff;border:none;padding:7px 18px}'
+    +'#llDemoBulle .llDv{background:#43a047;color:#fff;border:none;padding:7px 16px}'
+    +'#llDemoBulle .llDx{background:#fff;color:#546e7a;border:2px solid #90a4ae;padding:5px 14px}'
+    +'#llDemoClic{position:fixed;inset:0;z-index:399}';
+    document.head.appendChild(s);}
+  function placer(){if(!actif)return;boucle=requestAnimationFrame(placer);if(!ombre||!bulle)return;
+    /* AG3b : l'ombre ne disparait jamais entre deux etapes (plus de flash) : elle reste sur la derniere place connue, puis glisse vers la suivante */
+    var r=null;if(cible&&cible.getBoundingClientRect&&document.contains(cible)){r=cible.getBoundingClientRect();if(r.width===0&&r.height===0)r=null;}
+    if(r){dernier={left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};}else if(cible!==null){r=dernier;}
+    if(!r){ombre.style.borderColor='transparent';ombre.style.left=(innerWidth/2)+'px';ombre.style.top=(innerHeight/2)+'px';ombre.style.width='0px';ombre.style.height='0px';bulle.style.left=Math.max(12,(innerWidth-bulle.offsetWidth)/2)+'px';bulle.style.top=Math.max(12,(innerHeight-bulle.offsetHeight)/2)+'px';return;}
+    var pad=8;ombre.style.borderColor='#ffd54f';ombre.style.left=(r.left-pad)+'px';ombre.style.top=(r.top-pad)+'px';ombre.style.width=(r.width+2*pad)+'px';ombre.style.height=(r.height+2*pad)+'px';
+    var W=bulle.offsetWidth,H=bulle.offsetHeight,left=Math.min(Math.max(12,r.left),innerWidth-W-12),top=r.bottom+18;
+    if(top+H>innerHeight-12){top=r.top-H-18;}
+    if(top<12){top=Math.min(innerHeight-H-12,Math.max(12,r.top+18));if(r.right+W+24<innerWidth)left=r.right+18;else if(r.left-W-24>0)left=r.left-W-18;}
+    bulle.style.left=left+'px';bulle.style.top=top+'px';}
+  function montrer(el,n,titre,texte,boutons){cible=el;
+    if(el&&el.scrollIntoView){var r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-70){el.scrollIntoView({block:'center',behavior:'smooth'});}}
+    bulle.innerHTML='<div class="llDt"><span class="llDn">DÉMO · '+n+'</span><b>'+titre+'</b></div><p>'+texte+'</p><div class="llDb"></div>';
+    var zone=bulle.querySelector('.llDb');var bl=bulle;setTimeout(function(){if(bl)bl.style.opacity='1';},120);
+    boutons.forEach(function(b){var x=document.createElement('button');x.type='button';x.className=b[0];x.textContent=b[1];x.onclick=function(ev){ev.stopPropagation();bulle.style.opacity='0';b[2]();};zone.appendChild(x);});}
+  var Q=['llDq','Quitter la démo',function(){quitter();}];
+  function suiv(f){return ['llDs','Suivant →',f];}
+  function e1(){var b=bouton('+ Nouvelle liste')||bouton('Nouvelle liste');if(!b){return message();}b.click();
+    attendre(function(){return document.querySelector('input[placeholder^="Nom"]');},function(i){valeur(i,NOM);
+      montrer(i,'1/7','Donne un nom à ta liste','Ici « '+NOM+' ». Choisis un nom que tes élèves reconnaîtront : ta séquence, ton unité…',[Q,suiv(e2)]);});}
+  function e2(){var a=bouton('Anglais');if(a)a.click();
+    attendre(function(){var l=feuille('Langue de la liste');return l&&l.parentElement;},function(z){
+      montrer(z,'2/7','Choisis la langue','La langue des mots que tes élèves apprennent. Ici : anglais. L’autre colonne est toujours en français.',[Q,suiv(e3)]);});}
+  function e3(){var c=bouton('📋 Coller');if(c)c.click();
+    attendre(function(){return document.querySelector('textarea');},function(t){valeur(t,PAIRES);
+      montrer(t,'3/7','Colle tes paires','Depuis Word, LibreOffice ou Excel : un mot et sa traduction par ligne. Elles sont reconnues toutes seules. Ici, six paires de contes.',[Q,suiv(e4)]);});}
+  function e4(){attendre(function(){var d=feuille('détectée');return d&&d.parentElement&&d.parentElement.parentElement;},function(z){
+      montrer(z,'4/7','Vérifie et ajoute','L’Arcade montre les paires qu’elle a reconnues. Si tout est juste, clique sur + Ajouter. Une croix ✕ enlève une paire.',[Q,suiv(function(){var b=bouton('+ Ajouter');if(b)b.click();e5();})]);});}
+  function e5(){attendre(function(){var b=bouton('💾 Sauvegarder');return b&&!b.disabled&&b;},function(b){
+      montrer(b,'5/7','Sauvegarde','Ta liste est prête : les dix jeux tournent avec elle, sans rien régler.',[Q,suiv(function(){b.click();sauvee=true;e6();})]);});}
+  function e6(){attendre(function(){return icone(carteDemo(),'Prévisualiser');},function(o){
+      montrer(o,'6/7','Vérifie avant d’envoyer','L’œil 👁️ montre exactement ce que verront tes élèves.',[Q,suiv(function(){o.click();e6b();})]);});}
+  function e6b(){attendre(function(){var j=feuille('JEUX CLASSIQUES',true)||feuille('Jeux classiques',true);if(!j)return null;var z=j.parentElement;while(z&&z.parentElement&&z.getBoundingClientRect().height<200)z=z.parentElement;return z;},function(z){
+      montrer(z,'6/7','Ce que voient tes élèves','Les dix jeux, avec ta liste. Rien à installer, pas de compte : ils cliquent et jouent.',[Q,suiv(function(){var b=bouton('✕ Quitter prévisualisation');if(b)b.click();e7();})]);});}
+  function e7(){attendre(function(){return icone(carteDemo(),enLocal()?'Lien élève':'Copier lien');},function(l){
+      if(enLocal()){montrer(l,'7/7','Donne la liste à tes élèves','En ligne, 🔗 copie un lien à coller dans Pronote, l’ENT ou le cahier de textes. Avec la version téléchargée, utilise 📥 : un fichier avec ta liste dedans.',[Q,suiv(fin)]);return;}
+      montrer(l,'7/7','Donne le lien à tes élèves','Clique sur 🔗 : le lien est copié, prêt à coller dans Pronote, l’ENT ou le cahier de textes.',[Q,['llDs','🔗 Copier le lien',function(){l.click();
+        attendre(function(){var t=feuille('Lien élève copié');return t&&t.closest('div');},function(t){
+          montrer(t,'7/7','Le lien est copié','Colle-le où tu veux. Le message vert propose aussi un QR code, à imprimer ou à projeter, et un code à intégrer dans une présentation ou un site.',[Q,suiv(fin)]);});}]]);});}
+  function fin(){var b=bouton('✕ Quitter prévisualisation');if(b)b.click();
+    attendre(function(){return carteDemo();},function(c){
+      montrer(c,'fin','C’est tout !','Ta liste démo est là. Tu peux la garder pour essayer les jeux, ou la supprimer.',[['llDx','🗑 La supprimer',supprimer],['llDv','✓ Garder la liste démo',sortir]]);});}
+  function supprimer(){var c=carteDemo(),s=icone(c,'Supprimer');if(!s)return sortir();
+    /* AG3d : la fenetre de confirmation est validee des qu'elle apparait, avant d'etre dessinee */
+    var fait=false,obs=new MutationObserver(function(){if(fait)return;var b=bouton('Supprimer');if(b){fait=true;obs.disconnect();b.click();sortir();}});
+    obs.observe(document.body,{childList:true,subtree:true});s.click();setTimeout(function(){if(!fait){fait=true;obs.disconnect();var b=bouton('Supprimer');if(b)b.click();sortir();}},600);}
+  function quitter(){if(sauvee){return fin();}var p=bouton('✕ Quitter prévisualisation');if(p)p.click();var a=bouton('Annuler');if(!a){return sortir();}
+    /* AG3c : la fenetre « Tu n'as pas enregistre ta liste » est fermee des qu'elle apparait, avant d'etre dessinee : plus de saut a l'ecran */
+    var fait=false,obs=new MutationObserver(function(){if(fait)return;var q=bouton('Quitter sans enregistrer');if(q){fait=true;obs.disconnect();q.click();sortir();}});
+    obs.observe(document.body,{childList:true,subtree:true});a.click();setTimeout(function(){if(!fait){fait=true;obs.disconnect();var q=bouton('Quitter sans enregistrer');if(q)q.click();sortir();}},600);}
+  function sortir(){if(!actif)return;if(ombre)ombre.style.opacity='0';if(bulle)bulle.style.opacity='0';setTimeout(arreter,260);}
+  function message(){montrer(null,'ℹ','Reviens à « Mes listes »','La démo part de la page de tes listes. Ferme ce que tu as ouvert, puis relance-la depuis le Guide.',[['llDs','OK',sortir]]);}
+  function clavier(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();quitter();}}
+  function arreter(){actif=false;cancelAnimationFrame(boucle);[ombre,bulle,document.getElementById('llDemoClic')].forEach(function(x){if(x&&x.parentNode)x.parentNode.removeChild(x);});ombre=bulle=cible=dernier=null;document.removeEventListener('keydown',clavier,true);}
+  window.__llDemo=function(){if(actif)return;css();actif=true;sauvee=false;
+    var k=document.createElement('div');k.id='llDemoClic';k.className='llDemo';document.body.appendChild(k);
+    ombre=document.createElement('div');ombre.id='llDemoOmbre';ombre.className='llDemo';document.body.appendChild(ombre);
+    bulle=document.createElement('div');bulle.id='llDemoBulle';bulle.className='llDemo';document.body.appendChild(bulle);
+    document.addEventListener('keydown',clavier,true);placer();e1();};
+  window.__llDemoEtat=function(){return {actif:actif,sauvee:sauvee,texte:bulle?bulle.innerText:''};};
+})();</script>
 </body>
 </html>
