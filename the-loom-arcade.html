@@ -1082,13 +1082,24 @@ function FenetreArcade({icone,titre,texte,ok,okCouleur,okAction,autre,autreActio
     </div>
   </div>;
 }
-function ListEditor({list,onSave,onCancel,onSale}){
-  const[name,setName]=useState(list?.name||"");const[lang,setLang]=useState(list?.lang||"en");const LG=langue(lang);const[pairs,setPairs]=useState(list?.pairs||[]);
-  const[left,setLeft]=useState("");const[right,setRight]=useState("");const[bulk,setBulk]=useState("");
+function ListEditor({list,depart,onSave,onCancel,onSale}){
+  const[name,setName]=useState(list?.name||depart?.name||"");const[lang,setLang]=useState(list?.lang||depart?.lang||"en");const LG=langue(lang);const[pairs,setPairs]=useState(list?.pairs||[]);
+  const[left,setLeft]=useState("");const[right,setRight]=useState("");const[bulk,setBulk]=useState(depart?depart.mots.map(m=>m+" ; ").join("\n"):"");
   const[mode,setMode]=useState(list?"manual":"import");const[justPasted,setJustPasted]=useState(0);const[signal,setSignal]=useState(false);
   const addPair=()=>{if(left.trim()&&right.trim()){setPairs(p=>[...p,{l:left.trim(),r:right.trim(),id:Date.now()}]);setLeft("");setRight("");}};
-  const preview=useMemo(()=>bulk.trim()?parseBulk(bulk):[],[bulk]);
-  const nbRejets=useMemo(()=>bulk.trim()?parseBulkFull(bulk).rejets.length:0,[bulk]);
+  /* AX1 : compteur des mots venus de Lesson Loom deja traduits (texte apres le premier ";") */
+  const llTotal=depart?depart.mots.length:0;const taRef=useRef(null);
+  const llFaits=useMemo(()=>{if(!depart)return 0;const k=bulk.split("\n").filter(x=>{const i=x.indexOf(";");return i>0&&x.slice(0,i).trim()!==""&&x.slice(i+1).trim()!=="";}).length;return Math.min(llTotal,pairs.length+k);},[bulk,pairs,depart]);
+  useEffect(()=>{if(!depart||!taRef.current)return;const t=taRef.current;const fin=bulk.indexOf("\n");const pos=fin<0?bulk.length:fin;try{t.focus();t.setSelectionRange(pos,pos);t.scrollTop=0;}catch(e){}},[]);
+  /* AX1b : lecture de la zone. Liste venue de Lesson Loom : seul le premier ";" separe le mot de sa traduction
+     (un mot comme "to look up / for" ne passe pas pour une paire). Sinon : la lecture habituelle de l Arcade. */
+  const lireZone=t=>{if(!depart){const r=parseBulkFull(t);return{...r,manque:r.rejets};}
+    const pairs=[],rejets=[],manque=[];t.trim().split("\n").forEach((line,k)=>{const l=line.trim();if(!l)return;const i=l.indexOf(";");
+      const g=i>=0?l.slice(0,i).trim():l,d=i>=0?l.slice(i+1).trim():"";if(g&&d)pairs.push({l:g,r:d,id:Date.now()+k});else{rejets.push(l);manque.push(g||l);}});
+    return{pairs,rejets,manque};};
+  const zone=useMemo(()=>bulk.trim()?lireZone(bulk):{pairs:[],rejets:[],manque:[]},[bulk,depart]);
+  const preview=zone.pairs;
+  const nbRejets=zone.rejets.length;
   const handlePaste=e=>{const text=e.clipboardData?.getData("text");if(!text)return;e.preventDefault();const res=parseBulkFull(text);const parsed=res.pairs;
     if(parsed.length>0){setPairs(p=>[...p,...parsed.map((x,i)=>({...x,id:Date.now()+i}))]);setBulk(res.rejets.join("\n"));setSignal(res.rejets.length>0);setJustPasted(parsed.length);setTimeout(()=>setJustPasted(0),2500);}else{setBulk(prev=>prev+text);setSignal(true);}};
   const sale=useMemo(()=>{const p0=(list?.pairs||[]).map(p=>p.l+"\u0001"+p.r).join("\u0002"),p1=pairs.map(p=>p.l+"\u0001"+p.r).join("\u0002");
@@ -1096,8 +1107,17 @@ function ListEditor({list,onSave,onCancel,onSale}){
   useEffect(()=>{onSale&&onSale(sale);return()=>{onSale&&onSale(false);};},[sale]);
   const[quitter,setQuitter]=useState(false);
   const sortir=()=>{if(sale)setQuitter(true);else onCancel();};
-  const importBulk=()=>{if(preview.length){setPairs(p=>[...p,...preview.map((x,i)=>({...x,id:Date.now()+i}))]);setBulk(parseBulkFull(bulk).rejets.join("\n"));}};
+  const importBulk=()=>{if(preview.length){setPairs(p=>[...p,...preview.map((x,i)=>({...x,id:Date.now()+i}))]);setBulk(zone.rejets.join("\n"));}};
+  /* AX1b : Sauvegarder prend aussi les paires pretes dans la zone ; s il reste des mots sans traduction, on demande */
+  const[manque,setManque]=useState(null);
+  const toutesPaires=()=>[...pairs,...preview.map((x,i)=>({...x,id:Date.now()+pairs.length+i}))];
+  const enregistrer=()=>{const pp=toutesPaires();if(name.trim()&&pp.length>=1)onSave({id:list?.id||Date.now(),name:name.trim(),...avecLangue(lang),pairs:pp,created:list?.created||Date.now()});};
+  const demanderSauver=()=>{if(!name.trim()||pairs.length+preview.length<1)return;if(zone.manque.length){setManque(zone.manque);return;}enregistrer();};
   return <Card>
+    {manque&&<FenetreArcade icone={<Sprite id="feuille" size={48}/>} titre={depart?(manque.length+" mot"+(manque.length>1?"s n'ont":" n'a")+" pas de traduction"):(manque.length+" ligne"+(manque.length>1?"s":"")+" non reconnue"+(manque.length>1?"s":""))}
+      texte={<span data-ax1b="fenetre">{depart?(manque.length>1?"Ils ne seront pas dans la liste.":"Il ne sera pas dans la liste."):(manque.length>1?"Elles ne seront pas dans la liste.":"Elle ne sera pas dans la liste.")}<span style={{display:"flex",flexWrap:"wrap",gap:6,justifyContent:"center",marginTop:10}}>{manque.slice(0,8).map((m,k)=><span key={k} style={{background:C.orangeLight,color:"#9a5a00",borderRadius:12,padding:"3px 10px",fontSize:12.5,fontWeight:700,maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m}</span>)}{manque.length>8&&<span style={{color:C.muted,fontSize:12,alignSelf:"center"}}>+{manque.length-8}</span>}</span></span>}
+      ok={depart?(manque.length>1?"Enregistrer sans eux":"Enregistrer sans lui"):(manque.length>1?"Enregistrer sans elles":"Enregistrer sans elle")} okCouleur={C.muted} okAction={()=>{setManque(null);enregistrer();}}
+      autre={depart?"Revenir les compléter":"Revenir les corriger"} autreAction={()=>setManque(null)}/>}
     {quitter&&<FenetreArcade icone={<Sprite id="feuille" size={48}/>} titre="Tu n'as pas enregistré ta liste" texte="Si tu quittes maintenant, ce que tu viens d'écrire ou de coller sera perdu." ok="Quitter sans enregistrer" okCouleur={C.red} okAction={()=>{setQuitter(false);onCancel();}} autre="Continuer" autreAction={()=>setQuitter(false)}/>}
     <span onClick={sortir} style={{display:"inline-block",cursor:"pointer",color:C.blue,fontWeight:700,fontSize:13.5,marginBottom:10}}>← Mes listes</span>
     <h3 style={{color:C.ink,fontSize:18,margin:"0 0 16px"}}><span style={{display:"inline-flex",alignItems:"center",gap:8}}><Sprite id={list?"crayon":"feuille"} size={24}/>{list?"Modifier":"Nouvelle liste"}</span></h3>
@@ -1108,8 +1128,9 @@ function ListEditor({list,onSave,onCancel,onSale}){
       <Btn small color={mode==="manual"?C.blue:C.muted} bg={mode==="manual"?C.blue:"#cfd8dc"} onClick={()=>setMode("manual")}>✏️ Saisie</Btn>
     </div>
     {mode==="import"?<div style={{marginBottom:14}}>
+      {depart&&<p data-ax1="compteur" style={{margin:"0 0 8px",fontSize:13,fontWeight:700,color:C.blue}}>{llTotal} mot{llTotal>1?"s":""} venu{llTotal>1?"s":""} de Lesson Loom · {llFaits>0?(llFaits+" traduit"+(llFaits>1?"s":"")):"ajoute la traduction après chaque « ; »"}</p>}
       <div style={{position:"relative"}}>
-        <textarea value={bulk} onChange={e=>setBulk(e.target.value)} onPaste={handlePaste} placeholder={"Colle ta liste ici !\n\n"+LG.ex} rows={6} style={{width:"100%",padding:"12px 14px",background:"#fff",border:`3px solid ${preview.length>0?C.green:C.sky3}`,borderRadius:C.radiusSm,color:C.ink,fontSize:14,fontFamily:C.font,outline:"none",resize:"vertical",boxSizing:"border-box",lineHeight:1.7,transition:"border .2s"}}/>
+        <textarea ref={taRef} spellCheck={false} value={bulk} onChange={e=>setBulk(e.target.value)} onPaste={handlePaste} placeholder={"Colle ta liste ici !\n\n"+LG.ex} rows={depart?Math.min(14,Math.max(6,llTotal)):6} style={{width:"100%",padding:"12px 14px",background:"#fff",border:`3px solid ${preview.length>0?C.green:C.sky3}`,borderRadius:C.radiusSm,color:C.ink,fontSize:14,fontFamily:C.font,outline:"none",resize:"vertical",boxSizing:"border-box",lineHeight:1.7,transition:"border .2s"}}/>
         {justPasted>0&&<div style={{position:"absolute",top:8,right:10,background:C.green,color:"#fff",borderRadius:20,padding:"4px 12px",fontSize:12,fontWeight:700}}>✓ {justPasted} paire{justPasted>1?"s":""} ajoutée{justPasted>1?"s":""}</div>}
       </div>
       {signal&&nbRejets>0&&<div style={{marginTop:8,background:C.orangeLight,borderLeft:`3px solid ${C.orange}`,padding:"8px 12px",borderRadius:"0 8px 8px 0"}}><p style={{margin:0,fontSize:12.5,color:C.ink}}>⚠️ <b>{nbRejets} ligne{nbRejets>1?"s":""} non reconnue{nbRejets>1?"s":""}</b>, laissée{nbRejets>1?"s":""} ci-dessus.</p></div>}
@@ -1130,7 +1151,7 @@ function ListEditor({list,onSave,onCancel,onSale}){
         <strong>{p.l}</strong><span style={{color:C.blue,fontSize:10}}>→</span>{p.r}<span onClick={()=>setPairs(pairs.filter(x=>x.id!==p.id))} style={{cursor:"pointer",color:C.red,marginLeft:3,fontWeight:700,fontSize:11}}>×</span></span>)}</div>
     </div>}
     <div style={{display:"flex",gap:10}}>
-      <Btn color={C.blue} onClick={()=>{if(name.trim()&&pairs.length>=1)onSave({id:list?.id||Date.now(),name:name.trim(),...avecLangue(lang),pairs,created:list?.created||Date.now()});}} disabled={!name.trim()||pairs.length<1}>💾 Sauvegarder</Btn>
+      <Btn color={C.blue} onClick={demanderSauver} disabled={!name.trim()||pairs.length+preview.length<1}>💾 Sauvegarder</Btn>
       <BtnOutline color={C.muted} onClick={sortir}>Annuler</BtnOutline>
     </div>
   </Card>;
@@ -1215,6 +1236,17 @@ const inflateRaw=src=>{
       blocs(table(l.subarray(0,nl)),table(l.subarray(nl)));}
     else throw new Error("type");}while(!fini);
   return buf.subarray(0,len);};
+/* AX1 : lien venu de Lesson Loom (#ll= compresse, #llj= non compresse). Il ouvre une NOUVELLE liste
+   pre-remplie : nom, langue, un mot par ligne suivi de " ; ". Rien n est enregistre sans le prof. */
+const decodeLL=async(t,brut)=>{const b=deB64u(t);let txt=null;
+  if(brut){txt=new TextDecoder().decode(b);}else{
+    if(typeof DecompressionStream==="function"){try{const f=new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"));txt=new TextDecoder().decode(new Uint8Array(await new Response(f).arrayBuffer()));}catch{txt=null;}}
+    if(txt==null)txt=new TextDecoder().decode(inflateRaw(b));}
+  const d=JSON.parse(txt);if(!d||!Array.isArray(d.m))throw new Error("liste");
+  const net=x=>String(x==null?"":x).replace(/[;\r\n\t]+/g," ").replace(/\s+/g," ").trim();
+  const mots=d.m.map(x=>net(x).slice(0,200)).filter(Boolean).slice(0,500);if(!mots.length)throw new Error("vide");
+  const lang=LANGUES.some(x=>x.c===d.g)?d.g:"en";
+  return{name:(net(d.n)||"Lexique").slice(0,120),lang,mots};};
 const decodeCourt=async t=>{const b=deB64u(t);let out=null;
   if(typeof DecompressionStream==="function"){try{const f=new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"));out=new Uint8Array(await new Response(f).arrayBuffer());}catch{out=null;}}
   if(!out)out=inflateRaw(b);
@@ -1295,7 +1327,8 @@ function Guide({onClose}){
 function App(){
   const[sharedInit]=useState(()=>{try{const h=window.location.hash?.slice(1);if(h&&h.startsWith("shared="))return decodeList(h.replace("shared=",""));}catch(e){}return null;});
   const[lienCourt]=useState(()=>{try{const h=window.location.hash||"";return h.startsWith("#l=")?h.slice(3):null;}catch(e){return null;}});
-  const[lienErreur,setLienErreur]=useState(false);const[liensCourts,setLiensCourts]=useState({});
+  const[lienErreur,setLienErreur]=useState(false);
+  const[lienLL]=useState(()=>{try{const h=window.location.hash||"";if(h.startsWith("#ll="))return{t:h.slice(4),brut:false};if(h.startsWith("#llj="))return{t:h.slice(5),brut:true};}catch(e){}return null;});const[departLL,setDepartLL]=useState(null);/* AX1 */const[liensCourts,setLiensCourts]=useState({});
   const[lists,setLists]=useState([]);const[loaded,setLoaded]=useState(false);
   const[view,setView]=useState(sharedInit||lienCourt?"pick":"home");const[editList,setEditList]=useState(null);
   const[activeList,setActiveList]=useState(sharedInit?{id:"shared",name:sharedInit.name,pairs:sharedInit.pairs}:null);const[activeGame,setActiveGame]=useState(null);
@@ -1352,8 +1385,10 @@ function App(){
     setLists(p=>[...p,...add]);setImportData(null);};/* {gameName,icon,listName,results,totalStars,maxStars,ts} */
 
   useEffect(()=>{loadLists().then(l=>{setLists(l);setLoaded(true);});},[]);
-  useEffect(()=>{const h=window.location.hash||"";if(h.includes("shared=")||h.startsWith("#l="))return;window.storage.get("guideSeen").then(r=>{if(!r)setShowGuide(true);});},[]);
+  useEffect(()=>{const h=window.location.hash||"";if(h.includes("shared=")||h.startsWith("#l=")||h.startsWith("#ll=")||h.startsWith("#llj="))return;window.storage.get("guideSeen").then(r=>{if(!r)setShowGuide(true);});},[]);
   useEffect(()=>{if(loaded&&!isStudent)saveLists(lists);},[lists,loaded]);
+  useEffect(()=>{if(!lienLL||!loaded)return;let vivant=true;decodeLL(lienLL.t,lienLL.brut).then(d=>{if(!vivant)return;setDepartLL(d);setEditList("new");}).catch(()=>{}).finally(()=>{try{history.replaceState(null,"",window.location.pathname+window.location.search);}catch(e){}});return()=>{vivant=false;};},[loaded]);/* AX1 */
+  useEffect(()=>{if(editList===null)setDepartLL(null);},[editList]);/* AX1 : la prochaine Nouvelle liste repart vide */
   useEffect(()=>{if(!lienCourt)return;decodeCourt(lienCourt).then(d=>setActiveList({id:"shared",name:d.name,pairs:d.pairs,...avecLangue(d.lang)})).catch(()=>setLienErreur(true));},[]);
   /* le lien court se fabrique a l avance : au clic sur 🔗, il est deja pret (copie immediate) */
   useEffect(()=>{if(isStudent)return;let vivant=true;
@@ -1465,7 +1500,7 @@ setTimeout(function(){var R=document.getElementById("root"),b=document.getElemen
     <div style={{maxWidth:900,margin:"0 auto",padding:"24px 20px",position:"relative",zIndex:1}}>
       {view==="home"&&!isStudent&&<>
         <div style={{textAlign:"center",padding:"36px 0 28px"}}><h1 style={{fontSize:34,fontWeight:800,margin:0,letterSpacing:"-0.5px",color:C.ink,display:"flex",alignItems:"center",justifyContent:"center",gap:10}}><PipeLogo/> The Loom <span style={{color:C.blue}}>Arcade</span></h1></div>
-        {editList!==null?<ListEditor list={editList==="new"?null:editList} onSave={saveList} onCancel={()=>setEditList(null)} onSale={setEditSale}/>:<>
+        {editList!==null?<ListEditor list={editList==="new"?null:editList} depart={editList==="new"?departLL:null} onSave={saveList} onCancel={()=>setEditList(null)} onSale={setEditSale}/>:<>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:10}}>
             <h2 style={{fontSize:18,fontWeight:700,margin:0,display:"flex",alignItems:"center",gap:8}}><IconeJeu id="mes_listes" e="📚" size={24}/>Mes listes</h2>
             <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
