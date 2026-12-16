@@ -1,4 +1,4 @@
-# 🎮 The Loom Arcade
+# 🕹️ The Loom Arcade
 
 Dix jeux de vocabulaire pour le secondaire, à partir des listes du professeur, en cinq langues : anglais, espagnol, allemand, italien ou portugais, avec le français en face. Un seul fichier HTML, aucune installation, aucun serveur à gérer. Les élèves jouent sur ordinateur, sur tablette ou sur téléphone. **Une connexion Internet est nécessaire à l'ouverture** : l'application charge React et Babel depuis un service externe.
 
